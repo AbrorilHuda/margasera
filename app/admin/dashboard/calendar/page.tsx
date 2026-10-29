@@ -23,11 +23,12 @@ import {
   FileText,
 } from 'lucide-react';
 import { getAvailability, updateAvailabilityStatus, resetAvailabilityDate } from '@/lib/actions/availability';
+import { getAllBookings } from '@/lib/actions/bookings';
 import { getStudioSettings } from '@/lib/actions/settings';
 import { formatDate } from '@/lib/utils';
 import { DEFAULT_STUDIO_SETTINGS } from '@/lib/constants';
 import { useToast } from '@/components/ui/toast-context';
-import type { Availability, StudioSettings } from '@/lib/types';
+import type { Availability, Booking, StudioSettings } from '@/lib/types';
 import { CalendarPdfModal } from './_components/CalendarPdfModal';
 
 const MONTH_NAMES = [
@@ -39,6 +40,7 @@ const DAYS_OF_WEEK = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 export default function CalendarPage() {
   const { toast, confirmModal } = useToast();
   const [availability, setAvailability] = useState<Availability[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [studioSettings, setStudioSettings] = useState<StudioSettings>(DEFAULT_STUDIO_SETTINGS);
   const [loadingData, setLoadingData] = useState(true);
 
@@ -73,12 +75,14 @@ export default function CalendarPage() {
   const refreshData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [list, settings] = await Promise.all([
+      const [list, settings, bookingsList] = await Promise.all([
         getAvailability(),
         getStudioSettings(),
+        getAllBookings(),
       ]);
       setAvailability(list);
       if (settings) setStudioSettings(settings);
+      if (bookingsList) setBookings(bookingsList);
     } catch (err) {
       console.error('Failed to load availability data', err);
     } finally {
@@ -799,6 +803,7 @@ export default function CalendarPage() {
       {showPdfModal && (
         <CalendarPdfModal
           availability={availability}
+          bookings={bookings}
           studioSettings={studioSettings}
           onClose={() => setShowPdfModal(false)}
         />
