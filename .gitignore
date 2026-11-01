@@ -39,8 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-fitur-galeri-seleksi-foto-klien.md
-ui-ux-g.md
+.agents/fitur-galeri-seleksi-foto-klien.md
+.agents/ui-ux-g.md
 repot*.md
 email-preview.html
 thank-you-preview.html
