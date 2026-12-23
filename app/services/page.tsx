@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { ServicesPricing } from '@/components/services/services-pricing';
 import { FAQSection } from '@/components/faq/faq-section';
 import { getServices, getPackages } from '@/lib/actions/services';
+import { fetchStudioSettings } from '@/lib/data/settings';
 import { formatCurrency } from '@/lib/utils';
 
 export const revalidate = 3600; // revalidate every hour
@@ -55,9 +56,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesPage() {
-  const [services, packages] = await Promise.all([
+  const [services, packages, studioSettings] = await Promise.all([
     getServices(),
     getPackages(),
+    fetchStudioSettings(),
   ]);
 
   const prices = packages.map((p) => p.price).filter(Boolean);
@@ -109,7 +111,12 @@ export default async function ServicesPage() {
         </p>
       </div>
 
-      <ServicesPricing initialServices={services} initialPackages={packages} hideHeader={true} />
+      <ServicesPricing
+        initialServices={services}
+        initialPackages={packages}
+        hideHeader={true}
+        studioWhatsapp={studioSettings.whatsapp}
+      />
       <FAQSection />
     </div>
   );

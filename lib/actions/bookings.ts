@@ -263,6 +263,58 @@ export async function createBooking(
   return { success: true, bookingCode };
 }
 
+/** Public: ambil status booking dengan verifikasi 4 digit terakhir WhatsApp */
+export async function getBookingByCodeWithWa(
+  code: string,
+  waLast4: string
+): Promise<{ booking: Booking | null; error?: string }> {
+  if (!(await checkRateLimit('booking-status', 8, 60_000))) {
+    return { booking: null, error: 'Terlalu banyak percobaan. Coba lagi dalam 1 menit.' };
+  }
+
+  const cleanCode = code.trim();
+  const cleanWa4 = waLast4.replace(/\D/g, '');
+
+  if (!cleanCode) {
+    return { booking: null, error: 'Silakan masukkan Kode Booking terlebih dahulu.' };
+  }
+  if (!/^\d{4}$/.test(cleanWa4)) {
+    return { booking: null, error: 'Masukkan tepat 4 digit terakhir nomor WhatsApp.' };
+  }
+
+  const supabase = await createClient();
+
+  let query = supabase.from('bookings').select('*');
+  const isUuid: boolean = isValidUUID(cleanCode);
+  if (isUuid) {
+    query = query.or(`id.eq.${cleanCode},booking_code.eq.${cleanCode.toUpperCase()}`);
+  } else {
+    query = query.eq('booking_code', cleanCode.toUpperCase());
+  }
+
+  const { data, error } = await query.maybeSingle();
+
+  if (error) {
+    return { booking: null, error: 'Terjadi kesalahan saat memverifikasi data.' };
+  }
+
+  const genericErr = 'Kode booking atau 4 digit terakhir WhatsApp tidak cocok.';
+  if (!data) return { booking: null, error: genericErr };
+
+  const cleanWaDb = (data.whatsapp || '').replace(/\D/g, '');
+  if (cleanWaDb.length < 4 || !cleanWaDb.endsWith(cleanWa4)) {
+    return { booking: null, error: genericErr };
+  }
+
+  const mapped = mapBooking(data as BookingRow);
+  return {
+    booking: {
+      ...mapped,
+      whatsapp: `****${cleanWa4}`,
+    },
+  };
+}
+
 /** Public: ambil status booking berdasarkan booking code */
 export async function getBookingByCode(
   code: string
@@ -659,7 +711,7 @@ export async function deleteBooking(
 
 export interface CancelBookingVerification {
   bookingCode: string;
-  whatsapp?: string;
+  whatsapp: string;
 }
 
 /** Public: pembatalan booking oleh client dengan proteksi verifikasi (Anti-IDOR) */
@@ -674,8 +726,9 @@ export async function cancelBookingByClient(
   }
 
   const cleanCode = verification?.bookingCode?.trim().toUpperCase();
-  if (!cleanCode) {
-    return { success: false, error: 'Verifikasi kode booking diperlukan untuk membatalkan pesanan.' };
+  const cleanWaInput = (verification?.whatsapp || '').replace(/\D/g, '');
+  if (!cleanCode || cleanWaInput.length < 4) {
+    return { success: false, error: 'Verifikasi kode booking dan 4 digit terakhir WhatsApp diperlukan.' };
   }
 
   try {
@@ -692,13 +745,9 @@ export async function cancelBookingByClient(
       return { success: false, error: 'Pemesanan tidak ditemukan atau data verifikasi tidak cocok.' };
     }
 
-    // Jika nomor whatsapp disertakan, periksa kecocokan nomor
-    if (verification.whatsapp) {
-      const cleanWaInput = verification.whatsapp.replace(/\D/g, '');
-      const cleanWaDb = (existing.whatsapp || '').replace(/\D/g, '');
-      if (cleanWaInput && cleanWaDb && !cleanWaDb.endsWith(cleanWaInput.slice(-8))) {
-        return { success: false, error: 'Verifikasi kontak WhatsApp tidak cocok.' };
-      }
+    const cleanWaDb = (existing.whatsapp || '').replace(/\D/g, '');
+    if (cleanWaDb.length < 4 || !cleanWaDb.endsWith(cleanWaInput.slice(-4))) {
+      return { success: false, error: 'Verifikasi kontak WhatsApp tidak cocok.' };
     }
 
     if (existing.status === 'cancelled') return { success: true };

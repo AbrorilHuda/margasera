@@ -34,6 +34,14 @@ function censorCustomerName(name?: string): string {
     .join(' ');
 }
 
+// Helper untuk menyamarkan kode booking/invoice demi privasi (Contoh: MS-202612-ABCD -> MS-****)
+function censorBookingCode(code?: string): string {
+  if (!code || code.trim() === '') return '';
+  const clean = code.trim().toUpperCase();
+  const prefix = clean.includes('-') ? `${clean.split('-')[0]}-` : clean.slice(0, 3);
+  return `${prefix}****`;
+}
+
 export function AvailabilityCalendar() {
   const now = new Date();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -495,7 +503,7 @@ export function AvailabilityCalendar() {
                                   </span>
                                   {bts.bookingCode && (
                                     <span className="text-[9px] text-zinc-500 bg-zinc-900 px-1.5 py-0.2 rounded border border-zinc-800">
-                                      {bts.bookingCode}
+                                      {censorBookingCode(bts.bookingCode)}
                                     </span>
                                   )}
                                 </div>

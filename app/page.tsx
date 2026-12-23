@@ -11,15 +11,17 @@ import { ArrowRight } from 'lucide-react';
 import { getServices, getPackages } from '@/lib/actions/services';
 import { getGalleryProjects } from '@/lib/actions/gallery';
 import { getPublishedTestimonials } from '@/lib/actions/testimonials';
+import { fetchStudioSettings } from '@/lib/data/settings';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [services, packages, projects, testimonials] = await Promise.all([
+  const [services, packages, projects, testimonials, studioSettings] = await Promise.all([
     getServices(),
     getPackages(),
     getGalleryProjects({ limit: 6 }),
     getPublishedTestimonials(),
+    fetchStudioSettings(),
   ]);
 
   return (
@@ -88,7 +90,11 @@ export default async function Home() {
       <FeaturedWorks limit={3} initialProjects={projects} initialServices={services} />
 
       {/* 4. Layanan & Paket Harga */}
-      <ServicesPricing initialServices={services} initialPackages={packages} />
+      <ServicesPricing
+        initialServices={services}
+        initialPackages={packages}
+        studioWhatsapp={studioSettings.whatsapp}
+      />
 
       {/* 5. Testimonial Klien (Social Proof & Local SEO) */}
       <ClientTestimonials initialTestimonials={testimonials} />

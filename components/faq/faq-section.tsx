@@ -32,7 +32,7 @@ export const HOME_FAQS: FAQItem[] = [
   },
   {
     question: 'Apakah Margasera melayani pemotretan di luar Pamekasan dan Madura?',
-    answer: 'Tentu saja. Tim kami sangat terbuka untuk destination wedding, pre-wedding luar kota (Surabaya, Malang, Bali, Yogyakarta, Danau Toba), maupun sesi acara di kota-kota lainnya di seluruh Indonesia.',
+    answer: 'Tentu saja. Tim kami sangat terbuka untuk destination wedding, pre-wedding luar kota (Surabaya, Malang,dll), maupun sesi acara di kota-kota lainnya di seluruh Indonesia.',
   },
 ];
 
@@ -83,8 +83,8 @@ export function FAQSection({ items = HOME_FAQS }: { items?: FAQItem[] }) {
             <div
               key={idx}
               className={`w-full block border transition-colors duration-200 rounded-sm overflow-hidden ${isOpen
-                  ? 'border-[#0066CC] dark:border-[#0066CC]/60 bg-white dark:bg-zinc-900/80 shadow-xs dark:shadow-[0_0_25px_rgba(0,102,204,0.08)]'
-                  : 'border-zinc-200/90 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/30 hover:border-zinc-300 dark:hover:border-zinc-700/80 hover:bg-zinc-100/70 dark:hover:bg-zinc-900/50'
+                ? 'border-[#0066CC] dark:border-[#0066CC]/60 bg-white dark:bg-zinc-900/80 shadow-xs dark:shadow-[0_0_25px_rgba(0,102,204,0.08)]'
+                : 'border-zinc-200/90 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/30 hover:border-zinc-300 dark:hover:border-zinc-700/80 hover:bg-zinc-100/70 dark:hover:bg-zinc-900/50'
                 }`}
             >
               <button
@@ -95,8 +95,8 @@ export function FAQSection({ items = HOME_FAQS }: { items?: FAQItem[] }) {
               >
                 <span
                   className={`flex-1 min-w-0 pr-2 text-sm sm:text-base leading-snug transition-colors duration-200 ${isOpen
-                      ? 'text-[#0066CC] dark:text-white font-medium'
-                      : 'text-zinc-800 dark:text-zinc-200 font-normal'
+                    ? 'text-[#0066CC] dark:text-white font-medium'
+                    : 'text-zinc-800 dark:text-zinc-200 font-normal'
                     }`}
                 >
                   {item.question}

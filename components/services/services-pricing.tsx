@@ -3,22 +3,30 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Check, Sparkles, Clock, Users, Image as ImageIcon, ArrowRight, Loader2 } from 'lucide-react';
+import { Check, Sparkles, Clock, Users, Image as ImageIcon, ArrowRight, Loader2, MessageCircle } from 'lucide-react';
 import { getServices, getPackages } from '@/lib/actions/services';
 import type { Service, Package } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
+import { DEFAULT_STUDIO_SETTINGS } from '@/lib/constants';
 
 interface ServicesPricingProps {
   initialServices?: Service[];
   initialPackages?: Package[];
   hideHeader?: boolean;
+  studioWhatsapp?: string;
 }
 
 export function ServicesPricing({
   initialServices = [],
   initialPackages = [],
   hideHeader = false,
+  studioWhatsapp = DEFAULT_STUDIO_SETTINGS.whatsapp,
 }: ServicesPricingProps) {
+  const cleanWa = (studioWhatsapp || DEFAULT_STUDIO_SETTINGS.whatsapp).replace(/\D/g, '');
+  const targetWa = cleanWa.startsWith('0') ? `62${cleanWa.slice(1)}` : cleanWa;
+  const customPackageWaUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(
+    'Halo Admin Margasera Photography, saya ingin konsultasi konsep / meminta penawaran paket kustom khusus.'
+  )}`;
   const [services, setServices] = useState<Service[]>(initialServices);
   const [packages, setPackages] = useState<Package[]>(initialPackages);
   const [selectedServiceId, setSelectedServiceId] = useState<string>(
@@ -216,12 +224,15 @@ export function ServicesPricing({
             Jika lokasi acara di luar kota Madura, membutuhkan durasi khusus, atau paket gabungan pre-wedding & wedding, kami dapat menyusun proposal khusus untuk Anda.
           </p>
         </div>
-        <Link
-          href="/booking?custom=true"
-          className="px-6 py-3.5 bg-zinc-800 hover:bg-[#0066CC] hover:text-white border border-zinc-700 hover:border-[#0066CC] text-xs font-semibold tracking-widest uppercase transition-all whitespace-nowrap rounded-xl shadow-md"
+        <a
+          href={customPackageWaUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-6 py-3.5 bg-zinc-800 hover:bg-emerald-600 hover:text-white border border-zinc-700 hover:border-emerald-500 text-xs font-semibold tracking-widest uppercase transition-all whitespace-nowrap rounded-xl shadow-md inline-flex items-center justify-center gap-2"
         >
-          Minta Penawaran Kustom
-        </Link>
+          <MessageCircle className="w-4 h-4 shrink-0" />
+          <span>Chat Admin WA</span>
+        </a>
       </div>
     </section>
   );

@@ -8,14 +8,25 @@ import type { Availability, AvailabilityStatus, WeddingSlot, BookedTimeSlot } fr
 
 type AvailabilityRow = Database['public']['Tables']['availability']['Row'];
 
+function maskBookingCode(code?: string | null): string | undefined {
+  if (!code || !code.trim()) return undefined;
+  const clean = code.trim().toUpperCase();
+  const prefix = clean.includes('-') ? `${clean.split('-')[0]}-` : clean.slice(0, 3);
+  return `${prefix}****`;
+}
+
 function mapAvailability(a: AvailabilityRow): Availability {
+  const slots = (a.booked_time_slots as BookedTimeSlot[] | null) ?? undefined;
   return {
     id: a.id,
     date: a.date,
     status: a.status as AvailabilityStatus,
     notes: a.notes ?? undefined,
     weddingSlots: (a.wedding_slots as WeddingSlot[] | null) ?? undefined,
-    bookedTimeSlots: (a.booked_time_slots as BookedTimeSlot[] | null) ?? undefined,
+    bookedTimeSlots: slots?.map((s) => ({
+      ...s,
+      bookingCode: maskBookingCode(s.bookingCode),
+    })),
   };
 }
 
@@ -114,7 +125,7 @@ export async function getAvailability(yearMonth?: string): Promise<Availability[
           endTime: b.end_time || '12:00',
           serviceCategory: b.service_name || b.package_name || 'Sesi Studio Photo',
           customerName: b.customer_name,
-          bookingCode: b.booking_code,
+          bookingCode: maskBookingCode(b.booking_code),
         });
       }
     }
